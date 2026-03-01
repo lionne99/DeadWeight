@@ -122,50 +122,50 @@ def a_star(grid, start, goal, rows, cols):
 #  CAVE DATA  (replaces Moon data — all locations are underground caves)
 # ─────────────────────────────────────────────────────────────────
 MOONS = [  # kept as MOONS internally for compatibility
-    dict(id='limestone_pit',  name='LIMESTONE PIT',   risk='easy',  cost=0,   color=GREEN,
-         loot_range=(4,8),   val_range=(25,100),  danger=1, icon='●',
+    dict(id='limestone_pit',  name='LURAY CAVERNS',   risk='easy',  cost=0,   color=GREEN,
+         loot_range=(4,8),   val_range=(25,200),  danger=1, icon='●',
          desc='Shallow chalk cave.',
          weather_pool=['STILL','STILL','DAMP','DRIPPING'],
          creatures=['cave_cricket','rock_beetle','rock_beetle','rock_beetle','bombardier_beetle'],
          max_wave=4, wave_interval=30.0,
          bg=(12,11,9), floor_col=(52,48,38), wall_col=(38,34,26)),
-    dict(id='sulfur_vent',    name='SULFUR VENT',      risk='easy',  cost=0,   color=(140,255,80),
-         loot_range=(5,9),   val_range=(30,120),  danger=1, icon='▲',
+    dict(id='sulfur_vent',    name='CARLSBAD CAVERN',      risk='easy',  cost=0,   color=(140,255,80),
+         loot_range=(5,9),   val_range=(30,400),  danger=1, icon='▲',
          desc='Toxic gas vents. Watch air.',
          weather_pool=['STILL','STILL','GAS_LEAK','DAMP'],
          creatures=['cave_cricket','blind_rat','blind_rat','blind_rat','bombardier_beetle'],
          max_wave=5, wave_interval=25.0,
          bg=(14,12,4), floor_col=(58,52,22), wall_col=(40,36,14)),
-    dict(id='crystal_grotto', name='CRYSTAL GROTTO',  risk='medium',cost=0,   color=CYAN,
-         loot_range=(6,10),  val_range=(50,200),  danger=3, icon='◆',
+    dict(id='crystal_grotto', name='WAITOMO CAVES',  risk='medium',cost=0,   color=CYAN,
+         loot_range=(6,10),  val_range=(50,800),  danger=3, icon='◆',
          desc='Crystal caves. Something lurks.',
          weather_pool=['DRIPPING','DAMP','TREMOR','STILL'],
          creatures=['rock_beetle','giant_centipede','cave_spider','bombardier_beetle','bombardier_beetle'],
          max_wave=7, wave_interval=18.0,
          bg=(5,10,14), floor_col=(28,38,52), wall_col=(16,24,36)),
-    dict(id='obsidian_shaft', name='OBSIDIAN SHAFT',  risk='medium',cost=0,   color=AMBER,
-         loot_range=(7,12),  val_range=(60,250),  danger=5, icon='◉',
+    dict(id='obsidian_shaft', name='MAMMOTH CAVE',  risk='medium',cost=0,   color=AMBER,
+         loot_range=(7,12),  val_range=(60,1200),  danger=5, icon='◉',
          desc='Volcanic glass. Dense scrap.',
          weather_pool=['STILL','TREMOR','ECLIPSE'],
          creatures=['giant_centipede','pale_stalker','cave_spider','bombardier_beetle','bombardier_beetle','bombardier_beetle'],
          max_wave=8, wave_interval=14.0,
          bg=(10,5,4), floor_col=(30,22,18), wall_col=(20,14,10)),
-    dict(id='flooded_mine',   name='FLOODED MINE',    risk='hard',  cost=3500, color=(80,180,255),
-         loot_range=(8,14),  val_range=(100,500), danger=8, icon='★',
+    dict(id='flooded_mine',   name='EISRIESENWELT',    risk='hard',  cost=3500, color=(80,180,255),
+         loot_range=(8,14),  val_range=(100,1500), danger=8, icon='★',
          desc='Black water. Apex predators.',
          weather_pool=['DAMP','TREMOR','ECLIPSE','STILL'],
          creatures=['pale_stalker','deep_worm','the_watcher','bombardier_beetle','bombardier_beetle','bombardier_beetle','bombardier_beetle'],
          max_wave=10, wave_interval=10.0,
          bg=(4,6,14), floor_col=(20,28,46), wall_col=(12,18,32)),
-    dict(id='bone_cavern',    name='BONE CAVERN',     risk='hard',  cost=5000, color=ORANGE,
-         loot_range=(9,15),  val_range=(120,600), danger=9, icon='⬟',
+    dict(id='bone_cavern',    name='NUTTY PUTTY CAVE',     risk='hard',  cost=5000, color=ORANGE,
+         loot_range=(9,15),  val_range=(120,2000), danger=9, icon='⬟',
          desc='Burial cave. Walls breathe.',
          weather_pool=['ECLIPSE','DAMP','TREMOR'],
          creatures=['the_watcher','bone_walker','pale_stalker','bombardier_beetle','bombardier_beetle','bombardier_beetle','bombardier_beetle'],
          max_wave=10, wave_interval=9.0,
          bg=(12,4,4), floor_col=(42,24,18), wall_col=(28,14,10)),
-    dict(id='abyss_deep',     name='THE ABYSS',       risk='death', cost=12000, color=RED,
-         loot_range=(12,20), val_range=(200,1200),danger=10,icon='☠',
+    dict(id='abyss_deep',     name='KRUBERA CAVE',       risk='death', cost=12000, color=RED,
+         loot_range=(12,20), val_range=(200,2500),danger=10,icon='☠',
          desc='None return. Immense riches.',
          weather_pool=['ECLIPSE','TREMOR','GAS_LEAK'],
          creatures=['bone_walker','the_watcher','deep_worm','pale_stalker','bombardier_beetle','bombardier_beetle','bombardier_beetle','bombardier_beetle','bombardier_beetle'],
@@ -2775,7 +2775,7 @@ class Game:
         self._delete_confirm_slot = None  # slot pending deletion confirm (None = no confirm)
         self._naming_slot     = None   # slot being renamed (None = not active)
         self._naming_text     = ""     # current text input while naming
-        self._hub_shop_open   = True   # whether the shop panel is visible in hub
+        self._hub_shop_open   = False   # shop panel starts closed; press T to open
 
         # Elevator
         self._elevator_progress = 0.0
@@ -2865,18 +2865,20 @@ class Game:
         except:
             pass
         data = {
-            'slot':          slot,
-            'save_name':     slot_name,
-            'credits':       self.player_credits,
-            'quota_filled':  self.quota_filled,
-            'quota_round':   self.quota_round,
-            'days_left':     self.days_left,
-            'owned_weapon':  self.owned_weapon,
-            'owned_weapons': list(self.owned_weapons),
-            'inventory':     inv_data,
-            'depth':         self.quota_round,      # depth = how far into the game
-            'threat_level':  round(self.threat_level, 2),
-            'timestamp':     time.strftime('%Y-%m-%d %H:%M:%S'),
+            'slot':           slot,
+            'save_name':      slot_name,
+            'credits':        self.player_credits,
+            'quota_filled':   self.quota_filled,
+            'quota_round':    self.quota_round,
+            'days_left':      self.days_left,
+            'owned_weapon':   self.owned_weapon,
+            'owned_weapons':  list(self.owned_weapons),
+            'owned_utility':  self.owned_utility,
+            'unlocked_caves': list(self.unlocked_caves),
+            'inventory':      inv_data,
+            'depth':          self.quota_round,
+            'threat_level':   round(self.threat_level, 2),
+            'timestamp':      time.strftime('%Y-%m-%d %H:%M:%S'),
         }
         try:
             with open(self._save_path(slot), 'w') as f:
@@ -2899,8 +2901,13 @@ class Game:
             self.quota_round    = data.get('quota_round', 1)
             self.days_left      = data.get('days_left', 3)
             self.owned_weapon   = data.get('owned_weapon', 'shovel')
-            self.owned_weapons  = set(data.get('owned_weapons', ['fists','shovel']))
+            self.owned_weapons  = set(data.get('owned_weapons', ['fists', 'shovel']))
+            self.owned_utility  = data.get('owned_utility', 'none')
             self.threat_level   = data.get('threat_level', 0.0)
+            # Restore unlocked caves — always keep the free ones even if not in save
+            free_caves = {m['id'] for m in MOONS if m['cost'] == 0}
+            saved_caves = set(data.get('unlocked_caves', []))
+            self.unlocked_caves = free_caves | saved_caves
             self._notify(f"Loaded slot {slot+1} — Day {self.days_left}, §{self.player_credits}", GREEN)
             return True
         except Exception as e:
