@@ -126,49 +126,49 @@ MOONS = [  # kept as MOONS internally for compatibility
          loot_range=(4,8),   val_range=(25,100),  danger=1, icon='●',
          desc='Shallow chalk cave.',
          weather_pool=['STILL','STILL','DAMP','DRIPPING'],
-         creatures=['cave_cricket','rock_beetle'],
+         creatures=['cave_cricket','rock_beetle','rock_beetle','rock_beetle','bombardier_beetle'],
          max_wave=4, wave_interval=30.0,
          bg=(12,11,9), floor_col=(52,48,38), wall_col=(38,34,26)),
     dict(id='sulfur_vent',    name='SULFUR VENT',      risk='easy',  cost=0,   color=(140,255,80),
          loot_range=(5,9),   val_range=(30,120),  danger=1, icon='▲',
          desc='Toxic gas vents. Watch air.',
          weather_pool=['STILL','STILL','GAS_LEAK','DAMP'],
-         creatures=['cave_cricket','blind_rat'],
+         creatures=['cave_cricket','blind_rat','blind_rat','blind_rat','bombardier_beetle'],
          max_wave=5, wave_interval=25.0,
          bg=(14,12,4), floor_col=(58,52,22), wall_col=(40,36,14)),
     dict(id='crystal_grotto', name='CRYSTAL GROTTO',  risk='medium',cost=0,   color=CYAN,
          loot_range=(6,10),  val_range=(50,200),  danger=3, icon='◆',
          desc='Crystal caves. Something lurks.',
          weather_pool=['DRIPPING','DAMP','TREMOR','STILL'],
-         creatures=['rock_beetle','giant_centipede','cave_spider'],
+         creatures=['rock_beetle','giant_centipede','cave_spider','bombardier_beetle','bombardier_beetle'],
          max_wave=7, wave_interval=18.0,
          bg=(5,10,14), floor_col=(28,38,52), wall_col=(16,24,36)),
     dict(id='obsidian_shaft', name='OBSIDIAN SHAFT',  risk='medium',cost=0,   color=AMBER,
          loot_range=(7,12),  val_range=(60,250),  danger=5, icon='◉',
          desc='Volcanic glass. Dense scrap.',
          weather_pool=['STILL','TREMOR','ECLIPSE'],
-         creatures=['giant_centipede','pale_stalker','cave_spider'],
+         creatures=['giant_centipede','pale_stalker','cave_spider','bombardier_beetle','bombardier_beetle','bombardier_beetle'],
          max_wave=8, wave_interval=14.0,
          bg=(10,5,4), floor_col=(30,22,18), wall_col=(20,14,10)),
     dict(id='flooded_mine',   name='FLOODED MINE',    risk='hard',  cost=3500, color=(80,180,255),
          loot_range=(8,14),  val_range=(100,500), danger=8, icon='★',
          desc='Black water. Apex predators.',
          weather_pool=['DAMP','TREMOR','ECLIPSE','STILL'],
-         creatures=['pale_stalker','deep_worm','the_watcher'],
+         creatures=['pale_stalker','deep_worm','the_watcher','bombardier_beetle','bombardier_beetle','bombardier_beetle','bombardier_beetle'],
          max_wave=10, wave_interval=10.0,
          bg=(4,6,14), floor_col=(20,28,46), wall_col=(12,18,32)),
     dict(id='bone_cavern',    name='BONE CAVERN',     risk='hard',  cost=5000, color=ORANGE,
          loot_range=(9,15),  val_range=(120,600), danger=9, icon='⬟',
          desc='Burial cave. Walls breathe.',
          weather_pool=['ECLIPSE','DAMP','TREMOR'],
-         creatures=['the_watcher','bone_walker','pale_stalker'],
+         creatures=['the_watcher','bone_walker','pale_stalker','bombardier_beetle','bombardier_beetle','bombardier_beetle','bombardier_beetle'],
          max_wave=10, wave_interval=9.0,
          bg=(12,4,4), floor_col=(42,24,18), wall_col=(28,14,10)),
     dict(id='abyss_deep',     name='THE ABYSS',       risk='death', cost=12000, color=RED,
          loot_range=(12,20), val_range=(200,1200),danger=10,icon='☠',
          desc='None return. Immense riches.',
          weather_pool=['ECLIPSE','TREMOR','GAS_LEAK'],
-         creatures=['bone_walker','the_watcher','deep_worm','pale_stalker'],
+         creatures=['bone_walker','the_watcher','deep_worm','pale_stalker','bombardier_beetle','bombardier_beetle','bombardier_beetle','bombardier_beetle','bombardier_beetle'],
          max_wave=12, wave_interval=7.0,
          bg=(6,2,2), floor_col=(28,12,12), wall_col=(18,6,6)),
 ]
@@ -210,11 +210,11 @@ WEAPONS = [
     dict(id='knife',     name='Hunting Knife',  cost=340,    dmg=26,  range=50,  speed=0.22, knockback=80,  col=(200,200,180), swing_arc=60,  desc='Fast, low cooldown.'),
     dict(id='bat',       name='Stun Baton',     cost=480,    dmg=40,  range=65,  speed=0.5,  knockback=220, col=(80,200,255),  swing_arc=100, desc='Stuns on hit.'),
     dict(id='lantern',   name='Lantern Flail',  cost=620,    dmg=34,  range=70,  speed=0.45, knockback=170, col=(255,200,60),  swing_arc=140, desc='Wide arc. Burns.'),
-    dict(id='axe',       name='Fire Axe',       cost=850,    dmg=62,  range=72,  speed=0.65, knockback=180, col=(220,60,40),   swing_arc=110, desc='Deadly wide arc.'),
+    dict(id='axe',       name='Fire Axe',       cost=850,    dmg=62,  range=72,  speed=0.85, knockback=180, col=(220,60,40),   swing_arc=110, desc='Deadly wide arc. Slow swing.'),
     dict(id='spear',     name='Shock Spear',    cost=1100,   dmg=50,  range=120, speed=0.55, knockback=100, col=(100,220,255), swing_arc=30,  desc='Long thrust. Pierces.'),
-    dict(id='chain',     name='Ore Chain',      cost=1400,   dmg=44,  range=105, speed=0.55, knockback=240, col=(130,130,160), swing_arc=120, desc='Long reach, wraps.'),
-    dict(id='detonator', name='Rock Detonator', cost=2200,   dmg=95,  range=88,  speed=1.2,  knockback=420, col=(255,140,20),  swing_arc=160, desc='Massive blast.'),
-    dict(id='maul',      name='Obsidian Maul',  cost=3500,   dmg=130, range=74,  speed=1.1,  knockback=520, col=(60,40,80),    swing_arc=130, desc='Volcanic glass hits.'),
+    dict(id='chain',     name='Ore Chain',      cost=1400,   dmg=44,  range=105, speed=0.72, knockback=240, col=(130,130,160), swing_arc=120, desc='Long reach, wraps.'),
+    dict(id='detonator', name='Rock Detonator', cost=2200,   dmg=95,  range=88,  speed=1.6,  knockback=420, col=(255,140,20),  swing_arc=160, desc='Massive blast. Very slow.'),
+    dict(id='maul',      name='Obsidian Maul',  cost=3500,   dmg=130, range=74,  speed=1.9,  knockback=520, col=(60,40,80),    swing_arc=130, desc='Volcanic glass hits. Brutal cooldown.'),
     dict(id='abyssal',   name='▲ VOID REAPER',  cost=300000, dmg=999, range=100, speed=0.8,  knockback=1200,col=(200,0,255),   swing_arc=200, desc='[OP] INSTANT KILL. Abyss-forged.'),
 ]
 
@@ -236,6 +236,8 @@ UTILITIES = [
          light_bonus=0, speed_bonus=0.05, stamina_bonus=20.0),
     dict(id='full_rig',       name='Full Rig',         cost=2000, desc='All bonuses. Heavy.',
          light_bonus=60, speed_bonus=0.04, stamina_bonus=30.0),
+    dict(id='backpack',       name='Backpack',         cost=800,  desc='+8 carry capacity.',
+         light_bonus=0, speed_bonus=0.0, stamina_bonus=0.0, carry_bonus=8.0),
 ]
 
 # ─────────────────────────────────────────────────────────────────
@@ -1040,6 +1042,35 @@ class EnemySprite:
             pygame.draw.circle(surf, (100,100,110), (cx-8, hy-10), 2)
             pygame.draw.circle(surf, (100,100,110), (cx+8, hy-10), 2)
 
+
+        elif etype == 'bombardier_beetle':
+            # Bombardier Beetle — glossy blue-black shell, glowing acid sac
+            EnemySprite._draw_shadow(surf, cx, cy, 15, 6)
+            # Elytra (wing covers) — blue-black iridescent
+            pygame.draw.ellipse(surf, (20, 30, 80), (cx-13, cy-7+int(bob), 26, 17))
+            pygame.draw.ellipse(surf, (35, 50, 120), (cx-10, cy-5+int(bob), 20, 12))
+            # Wing seam
+            pygame.draw.line(surf,(10,18,55),(cx,cy-7+int(bob)),(cx,cy+10+int(bob)),1)
+            # Head — bright orange-red warning colouration
+            pygame.draw.circle(surf, (220, 80, 20), (cx, cy-10+int(bob)), 7)
+            pygame.draw.circle(surf, (255, 120, 30), (cx, cy-10+int(bob)), 5)
+            # Antennae
+            ant_sway = int(math.sin(t*2)*3)
+            pygame.draw.line(surf,(200,60,10),(cx-3,cy-16+int(bob)),(cx-10+ant_sway,cy-24+int(bob)),2)
+            pygame.draw.line(surf,(200,60,10),(cx+3,cy-16+int(bob)),(cx+10+ant_sway,cy-24+int(bob)),2)
+            # Acid gland at abdomen tip — glowing green-yellow, pulses
+            acid_pulse = int(60+40*abs(math.sin(t*3)))
+            pygame.draw.circle(surf,(acid_pulse,200,30),(cx,cy+10+int(bob)),5)
+            pygame.draw.circle(surf,(min(255,acid_pulse+60),255,80),(cx,cy+10+int(bob)),3)
+            # Six legs — thin and quick
+            for i,(ox,oy) in enumerate([(-11,-2),(-11,2),(-11,7),(11,-2),(11,2),(11,7)]):
+                leg_kick = int(math.sin(t*4+i)*3)
+                pygame.draw.line(surf,(15,25,70),(cx+ox,cy+oy+int(bob)),
+                    (cx+ox+(ox//abs(ox))*7,cy+oy+5+leg_kick+int(bob)),2)
+            # Eyes — compound, bright yellow
+            pygame.draw.circle(surf,(220,200,0),(cx-4,cy-12+int(bob)),2)
+            pygame.draw.circle(surf,(220,200,0),(cx+4,cy-12+int(bob)),2)
+
         # HP bar (below creature)
         bar_y = cy + 28
         bar_w = 36
@@ -1064,7 +1095,7 @@ class LootDrop:
         template = random.choice(LOOT_TABLE)
         vmin, vmax = moon_data['val_range']
         self.name   = template['name']
-        self.value  = random.randint(vmin, vmax)
+        self.value  = int(random.randint(vmin, vmax) * 0.70)
         self.weight = template['weight']
         self.col    = template['col']
         self.shape  = template['shape']
@@ -1088,6 +1119,7 @@ class Creature:
         'giant_centipede': 65, 'cave_spider': 80, 'pale_stalker': 90,
         # Tier 3 — apex horrors
         'deep_worm': 140, 'the_watcher': 160, 'bone_walker': 200,
+        'bombardier_beetle': 35,
         # Legacy fallbacks (used by old cave data still referencing them)
         'hoarding_bug':30, 'snare_flea':25, 'baboon_hawk':50,
         'bunker_spider':70, 'thumper':120, 'bracken':90,
@@ -1096,6 +1128,7 @@ class Creature:
     }
     DMG_TABLE = {
         'cave_cricket': 5,  'rock_beetle': 10, 'blind_rat': 8,
+        'bombardier_beetle': 8,
         'giant_centipede': 20, 'cave_spider': 25, 'pale_stalker': 28,
         'deep_worm': 40, 'the_watcher': 35, 'bone_walker': 45,
         'hoarding_bug':8, 'snare_flea':12, 'baboon_hawk':18,
@@ -1105,6 +1138,7 @@ class Creature:
     }
     SPD_TABLE = {
         'cave_cricket': 110, 'rock_beetle': 70, 'blind_rat': 95,
+        'bombardier_beetle': 65,
         'giant_centipede': 100, 'cave_spider': 85, 'pale_stalker': 90,
         'deep_worm': 75, 'the_watcher': 60, 'bone_walker': 80,
         'hoarding_bug':80, 'snare_flea':70, 'baboon_hawk':130,
@@ -1117,7 +1151,9 @@ class Creature:
         self.px     = float(tx*TILE + TILE//2)
         self.py     = float(ty*TILE + TILE//2)
         self.etype  = etype
-        self.hp_max = self.HP_TABLE.get(etype, 60)
+        base_hp = self.HP_TABLE.get(etype, 60)
+        danger_scale = 1.0 + (CURRENT_DANGER - 1) * 0.12  # +12% HP per danger level above 1
+        self.hp_max = int(base_hp * danger_scale)
         self.hp     = float(self.hp_max)
         self.dmg    = self.DMG_TABLE.get(etype, 15)
         self.speed  = self.SPD_TABLE.get(etype, 90)
@@ -1224,9 +1260,26 @@ class Creature:
         # Attack
         if self.atk_cooldown > 0:
             self.atk_cooldown -= dt
+
+        if self.etype == 'bombardier_beetle':
+            # Ranged: fires acid projectile at player if in range, keeps distance
+            ranged_range = 300.0
+            if pd < ranged_range and self.atk_cooldown <= 0:
+                self.atk_cooldown = 2.2  # fire every ~2.2 seconds
+                # Return a special tuple signaling a projectile should be spawned
+                return ('shoot', self.px, self.py)
+            # Beetle tries to keep medium distance — retreats if too close
+            if pd < 120 and self.state == 'chase':
+                # Back away from player
+                dx2 = self.px - player_px
+                dy2 = self.py - player_py
+                d2  = math.hypot(dx2, dy2) or 1
+                self._move(dx2/d2 * self.speed * 0.7 * dt, dy2/d2 * self.speed * 0.7 * dt, mapgen)
+            return False
+
         if pd < self.atk_range and self.atk_cooldown <= 0:
             self.atk_cooldown = 1.2
-            return True  # signal hit
+            return True  # signal melee hit
         return False
 
     def _move(self, vx, vy, mapgen):
@@ -1297,6 +1350,56 @@ class SwingEffect:
             surf.blit(s, (int(ex)-6, int(ey)-6))
 
 
+
+# -----------------------------------------------------------------
+#  BEETLE PROJECTILE
+# -----------------------------------------------------------------
+class BeetleProjectile:
+    """Acid glob fired by the Bombardier Beetle."""
+    SPEED  = 240.0
+    DAMAGE = 12
+
+    def __init__(self, ox, oy, target_px, target_py):
+        self.px, self.py = float(ox), float(oy)
+        dx = target_px - ox
+        dy = target_py - oy
+        d  = math.hypot(dx, dy) or 1
+        self.vx = dx/d * self.SPEED
+        self.vy = dy/d * self.SPEED
+        self.alive = True
+        self.life  = 2.4
+
+    def update(self, dt, player_px, player_py, mapgen):
+        if not self.alive: return False
+        self.life -= dt
+        if self.life <= 0:
+            self.alive = False
+            return False
+        self.px += self.vx * dt
+        self.py += self.vy * dt
+        tx, ty = int(self.px // TILE), int(self.py // TILE)
+        if not mapgen.walkable(tx, ty):
+            self.alive = False
+            return False
+        if dist((self.px, self.py), (player_px, player_py)) < 22:
+            self.alive = False
+            return True
+        return False
+
+    def draw(self, surf, cam_x, cam_y):
+        if not self.alive: return
+        sx = int(self.px - cam_x)
+        sy = int(self.py - cam_y)
+        if -20 < sx < SW+20 and -20 < sy < SH+20:
+            t2 = pygame.time.get_ticks() * 0.008
+            glow = pygame.Surface((20, 20), pygame.SRCALPHA)
+            g_alpha = int(80 + 40*abs(math.sin(t2)))
+            pygame.draw.circle(glow, (80, 220, 30, g_alpha), (10, 10), 8)
+            surf.blit(glow, (sx-10, sy-10))
+            pygame.draw.circle(surf, (60, 200, 20), (sx, sy), 5)
+            pygame.draw.circle(surf, (180, 255, 80), (sx, sy), 3)
+
+
 # ─────────────────────────────────────────────────────────────────
 #  PLAYER
 # ─────────────────────────────────────────────────────────────────
@@ -1304,7 +1407,7 @@ class Player:
     MAX_HP      = 100
     SPEED       = 210
     SPRINT_MULT = 1.65
-    CARRY_MAX   = 20.0
+    CARRY_MAX   = 12.0
     BASE_MAX_STAMINA = 100.0
     STAMINA_DRAIN  = 38.0   # per second while sprinting
     STAMINA_REGEN  = 7.0    # base per second — further slowed by weight
@@ -1333,6 +1436,11 @@ class Player:
 
     @property
     def tile_pos(self): return (int(self.px//TILE), int(self.py//TILE))
+
+    @property
+    def carry_capacity(self):
+        util = self.get_utility()
+        return self.CARRY_MAX + util.get('carry_bonus', 0.0)
 
     @property
     def carry_weight(self): return sum(i.weight for i in self.inv)
@@ -1459,7 +1567,7 @@ class Player:
 
         # Realistic alternating-leg gait animation
         if mx or my:
-            self.anim += spd * dt * 0.012   # faster stride cycle
+            self.anim += spd * dt * 0.022   # faster leg stride cycle
 
         self.atk_cooldown = max(0, self.atk_cooldown - dt)
         self.hurt_flash   = max(0, self.hurt_flash - dt)
@@ -1564,10 +1672,10 @@ def draw_hud(surf, player, moon, weather, quota_filled, quota_target, days_left,
     pygame.draw.rect(surf, GRAY, (10, SH-30, bar_w, bar_h), 1)
     draw_text(surf, f"HP  {int(player.hp)}/{player.MAX_HP}", 14, SH-30, font_sm, WHITE)
 
-    # Stamina bar
+    # Stamina bar — label rendered inside the bar (same style as HP bar)
     stam_frac = player.stamina / player.max_stamina
     if player.stamina_depleted:
-        stam_col = (80, 80, 80)   # gray during cooldown
+        stam_col = (80, 80, 80)
         stam_label = "EXHAUSTED"
     elif player.is_sprinting:
         stam_col = (200, 255, 100)
@@ -1578,24 +1686,27 @@ def draw_hud(surf, player, moon, weather, quota_filled, quota_target, days_left,
     else:
         stam_col = (80, 200, 255)
         stam_label = "STAMINA"
-    pygame.draw.rect(surf, DKGRAY, (10, SH-48, bar_w, 8))
-    pygame.draw.rect(surf, stam_col, (10, SH-48, int(bar_w*stam_frac), 8))
-    pygame.draw.rect(surf, GRAY, (10, SH-48, bar_w, 8), 1)
-    draw_text(surf, stam_label, 14, SH-48, font_sm, stam_col)
+    stam_bar_h = 14
+    pygame.draw.rect(surf, DKGRAY, (10, SH-48, bar_w, stam_bar_h))
+    pygame.draw.rect(surf, stam_col, (10, SH-48, int(bar_w*stam_frac), stam_bar_h))
+    pygame.draw.rect(surf, GRAY, (10, SH-48, bar_w, stam_bar_h), 1)
+    draw_text(surf, stam_label, 14, SH-48, font_sm, WHITE)
 
-    # Encumbrance indicator — show weight penalty when carrying items
-    weight_frac = player.carry_weight / player.CARRY_MAX
+    # Encumbrance indicator — speed penalty bar sits above the stamina/hp stack
+    weight_frac = player.carry_weight / player.carry_capacity
     if weight_frac > 0.1:
         enc_col = RED if weight_frac > 0.8 else AMBER if weight_frac > 0.5 else (140, 180, 140)
-        enc_bars = int(weight_frac * 5)  # 0-5 blocks
+        enc_bars = int(weight_frac * 5)
+        penalty_pct = int((1.0 - (1.0 - weight_frac * (1.0 - player.ENCUMB_SPEED_MIN))) * 100)
+        spd_label = f"-{penalty_pct}%SPD" if weight_frac > 0.4 else ""
+        # Draw pip blocks left of label at the very top of the HUD stack
         for bi in range(5):
             bx2 = 10 + bi * 9
-            by2 = SH - 60
+            by2 = SH - 108
             bc = enc_col if bi < enc_bars else (30,30,35)
             pygame.draw.rect(surf, bc, (bx2, by2, 7, 5))
-        penalty_pct = int((1.0 - (1.0 - weight_frac * (1.0 - player.ENCUMB_SPEED_MIN))) * 100)
-        if weight_frac > 0.4:
-            draw_text(surf, f"-{penalty_pct}%SPD", 56, SH-62, font_sm, enc_col)
+        if spd_label:
+            draw_text(surf, spd_label, 56, SH-110, font_sm, enc_col)
 
     # Weapon info
     w = player.get_weapon()
@@ -1614,12 +1725,13 @@ def draw_hud(surf, player, moon, weather, quota_filled, quota_target, days_left,
 
     # Inventory weight/value
     carry_bar_w = 150
-    wfrac = player.carry_weight / player.CARRY_MAX
+    wfrac = player.carry_weight / player.carry_capacity
     w_col = GREEN if wfrac < 0.6 else AMBER if wfrac < 0.9 else RED
     pygame.draw.rect(surf, DKGRAY, (220, SH-30, carry_bar_w, bar_h))
     pygame.draw.rect(surf, w_col,  (220, SH-30, int(carry_bar_w*wfrac), bar_h))
     pygame.draw.rect(surf, GRAY,   (220, SH-30, carry_bar_w, bar_h), 1)
-    draw_text(surf, f"CARRY {player.carry_weight:.1f}/{player.CARRY_MAX}  §{player.carry_value}", 224, SH-30, font_sm, WHITE)
+    draw_text(surf, f"CARRY {player.carry_weight:.1f}/{player.carry_capacity:.0f}", 224, SH-30, font_sm, WHITE)
+    draw_text(surf, f"§{player.carry_value}", 395, SH-30, font_sm, GOLD)
 
     # Top bar — moon info
     bar = pygame.Surface((SW, 32), pygame.SRCALPHA)
@@ -1858,7 +1970,7 @@ def draw_ship_hub(surf, font_title, font_md, font_sm, moons, moon_weather,
     draw_text(surf, f"DAYS {days_left}", 380, SH-26, font_sm,
               GREEN if days_left > 1 else RED)
     # Navigation hint — fits in remaining space (right-aligned)
-    nav_hint = "W/S:Move  ←→:Col  SPC:Launch  T:Shop"
+    nav_hint = "←→↑↓:Navigate  SPC:Launch  T:Shop"
     hint_surf = font_sm.render(nav_hint, True, GRAY)
     surf.blit(hint_surf, (SW - hint_surf.get_width() - 10, SH-26))
 
@@ -1957,9 +2069,9 @@ def draw_shop(surf, font_title, font_md, font_sm, weapons, owned_weapon_id,
     hint_bg.fill((0,0,0,160))
     surf.blit(hint_bg, (0, SH-26))
     if shop_tab == 0:
-        draw_text(surf, "←→ Navigate   W/S Row   SPACE: Buy   TAB: Switch to Utilities   ESC: Back", SW//2, SH-20, font_sm, GRAY, center=True)
+        draw_text(surf, "←→ Navigate   E: Buy/Equip   TAB: Switch Tab / Close Shop   ESC: Back", SW//2, SH-20, font_sm, GRAY, center=True)
     else:
-        draw_text(surf, "←→ Navigate   SPACE: Equip Utility   TAB: Switch to Weapons   ESC: Back", SW//2, SH-20, font_sm, GRAY, center=True)
+        draw_text(surf, "←→ Navigate   E: Buy/Equip   TAB: Switch Tab / Close Shop   ESC: Back", SW//2, SH-20, font_sm, GRAY, center=True)
 
     if shop_tab == 0:
         # ── WEAPONS TAB ──
@@ -2054,15 +2166,22 @@ def draw_shop(surf, font_title, font_md, font_sm, weapons, owned_weapon_id,
                 pygame.draw.circle(surf, dot_col, (SW//2 - total_rows*7 + r*14, SH-38), 4)
 
     else:
-        # ── UTILITIES TAB ──
+        # ── UTILITIES TAB — grid layout (wraps to multiple rows) ──
         card_w = 280; card_h = 110
-        start_x = SW//2 - (len(UTILITIES) * (card_w + 16)) // 2
+        cols_per_row = 4
+        pad_x = 16
+        total_grid_w = cols_per_row * card_w + (cols_per_row - 1) * pad_x
+        start_x = SW//2 - total_grid_w // 2
         start_y = 110
+        display_count = 0
         for i, ut in enumerate(UTILITIES):
             if ut['id'] == 'none': continue   # skip "none" entry in display
-            display_i = i - 1  # offset because we skip 'none'
-            cx = start_x + 16 + display_i * (card_w + 20)
-            cy = start_y
+            display_i = display_count
+            display_count += 1
+            col_pos = display_i % cols_per_row
+            row_pos = display_i // cols_per_row
+            cx = start_x + col_pos * (card_w + pad_x)
+            cy = start_y + row_pos * (card_h + 14)
             owned_ut = (ut['id'] == owned_utility_id)
             selected_ut = (i == utility_selected_idx)
 
@@ -2142,7 +2261,7 @@ def draw_inventory_overlay(surf, font_md, font_sm, player):
     pygame.draw.rect(surf, DKGREEN, (px,py,panel_w,panel_h), 2)
 
     draw_text(surf, "▸ CARGO MANIFEST", px+20, py+14, font_md, CYAN)
-    draw_text(surf, f"Weight: {player.carry_weight:.1f}/{player.CARRY_MAX}   Value: §{player.carry_value}", px+20, py+44, font_sm, WHITE)
+    draw_text(surf, f"Weight: {player.carry_weight:.1f}/{player.carry_capacity:.0f}   Value: §{player.carry_value}", px+20, py+44, font_sm, WHITE)
     pygame.draw.line(surf, DKGREEN, (px+10, py+64), (px+panel_w-10, py+64), 1)
 
     if not player.inv:
@@ -2161,11 +2280,11 @@ def draw_inventory_overlay(surf, font_md, font_sm, player):
 def draw_navigation_terminal(surf, font_title, font_md, font_sm, moons, moon_weather,
                               player_credits, selected_idx, tick,
                               unlocked_caves=None,
-                              shop_open=True,
+                              shop_open=False,
                               shop_tab=0, shop_weapon_idx=0, owned_weapon='shovel',
                               owned_utility='none', shop_utility_idx=1,
                               quota_filled=0, quota_target=600, days_left=3):
-    """Navigation Terminal — full-screen cave list, with toggleable shop overlay."""
+    """Navigation Terminal — full-screen cave list, with toggleable full-screen shop overlay."""
     if unlocked_caves is None:
         unlocked_caves = {m['id'] for m in moons if m['cost'] == 0}
 
@@ -2181,12 +2300,24 @@ def draw_navigation_terminal(surf, font_title, font_md, font_sm, moons, moon_wea
     draw_text(surf, "▸ NAVIGATION TERMINAL", 14, 9, font_md, CYAN, shadow=True)
     q_col = GREEN if quota_filled >= quota_target else AMBER
     draw_text(surf, f"QUOTA  §{quota_filled:,} / §{quota_target:,}", SW//2, 9, font_sm, q_col, center=True)
-    draw_text(surf, f"§{player_credits:,}", SW-200, 9, font_sm, GOLD)
+    draw_text(surf, f"§{player_credits:,}", SW-340, 9, font_sm, GOLD)
     day_col = GREEN if days_left > 1 else RED
-    draw_text(surf, f"DAYS: {days_left}", SW-70, 9, font_sm, day_col)
+    draw_text(surf, f"DAYS: {days_left}", SW-200, 9, font_sm, day_col)
 
-    # ── Cave list — full width when shop closed, narrower when open ──
-    cave_panel_w = SW - 4 if not shop_open else SW // 2 - 2
+    # ── TAB hint box (bottom-right) ──
+    btn_pulse = int(20 + 14*math.sin(tick*0.07))
+    tab_btn_w, tab_btn_h = 220, 48
+    tab_btn_x = SW - tab_btn_w - 12
+    tab_btn_y = SH - tab_btn_h - 40
+    tab_btn_bg = pygame.Surface((tab_btn_w, tab_btn_h), pygame.SRCALPHA)
+    tab_btn_bg.fill((30, 20, 50, 220))
+    surf.blit(tab_btn_bg, (tab_btn_x, tab_btn_y))
+    pygame.draw.rect(surf, (*AMBER, btn_pulse+200), (tab_btn_x, tab_btn_y, tab_btn_w, tab_btn_h), 2)
+    draw_text(surf, "⛏ EQUIPMENT DEPOT", tab_btn_x + tab_btn_w//2, tab_btn_y + 7, font_md, AMBER, center=True)
+    draw_text(surf, "[ TAB ] to open shop", tab_btn_x + tab_btn_w//2, tab_btn_y + 28, font_sm, GOLD, center=True)
+
+    # ── Cave list — always full width ──
+    cave_panel_w = SW - 4
 
     # Two-column cave grid
     card_w = (cave_panel_w - 20) // 2 - 4
@@ -2240,141 +2371,21 @@ def draw_navigation_terminal(surf, font_title, font_md, font_sm, moons, moon_wea
             # Row 3: short description
             draw_text(surf, moon['desc'], cx+8, cy+48, font_sm, (72,78,96))
 
-    # Bottom hint for cave panel
+    # Bottom hint
     hint_bg = pygame.Surface((cave_panel_w, 28), pygame.SRCALPHA)
     hint_bg.fill((0,0,0,170))
     surf.blit(hint_bg, (0, SH-32))
+    draw_text(surf, "↑↓←→:Navigate  SPACE:Descend / Unlock  TAB:Open Shop  ESC:Title",
+              cave_panel_w//2, SH-24, font_sm, GRAY, center=True)
+
+    # ── Full-screen shop overlay (when open) ──
     if shop_open:
-        draw_text(surf, "PgUp/PgDn:Cave  SPACE:Descend  [T]:Close Shop  ESC:Back",
-                  cave_panel_w//2, SH-24, font_sm, GRAY, center=True)
-    else:
-        draw_text(surf, "W/S or ←→:Navigate  SPACE:Descend / Unlock  [T]:Open Shop  ESC:Title",
-                  cave_panel_w//2, SH-24, font_sm, GRAY, center=True)
-
-    # ── Shop Overlay Panel (right half, only when open) ──
-    if shop_open:
-        sx0 = SW // 2 + 2
-        sw2 = SW - sx0 - 2
-        # Shop panel background
-        shop_bg = pygame.Surface((sw2, SH), pygame.SRCALPHA)
-        shop_bg.fill((6, 5, 14, 235))
-        surf.blit(shop_bg, (sx0, 0))
-        pygame.draw.rect(surf, PURPLE, (sx0, 0, sw2, SH), 2)
-        pygame.draw.line(surf, PURPLE, (sx0, 0), (sx0, SH), 2)
-
-        # Shop header
-        draw_text(surf, "⛏ EQUIPMENT DEPOT", sx0 + sw2//2, 9, font_md, AMBER, center=True, shadow=True)
-
-        # Tab buttons
-        tab_y = 34
-        for ti, tn in enumerate(["WEAPONS", "UTILITIES"]):
-            tbx = sx0 + ti*(sw2//2)
-            tbw = sw2//2
-            tc = AMBER if ti == shop_tab else GRAY
-            tb = pygame.Surface((tbw, 22), pygame.SRCALPHA)
-            tb.fill((32,22,6,190) if ti == shop_tab else (10,10,20,120))
-            surf.blit(tb, (tbx, tab_y))
-            pygame.draw.rect(surf, tc, (tbx, tab_y, tbw, 22), 1)
-            draw_text(surf, tn, tbx + tbw//2, tab_y+5, font_sm, tc, center=True)
-
-        content_y = tab_y + 26
-        content_h = SH - content_y - 36
-
-        if shop_tab == 0:
-            # ── Weapon list (scrollable) ──
-            item_h = 54
-            per_page = max(1, content_h // (item_h + 3))
-            sel_page = shop_weapon_idx // per_page if per_page > 0 else 0
-            page_start = sel_page * per_page
-
-            for j, wp in enumerate(WEAPONS[page_start: page_start+per_page]):
-                wi = j + page_start
-                wy = content_y + j*(item_h+3)
-                if wy + item_h > SH - 36: break
-                is_owned = wp['id'] == owned_weapon
-                is_sel = wi == shop_weapon_idx
-                can_buy = player_credits >= wp['cost']
-
-                bg2 = (8,28,8) if is_owned else ((16,12,26) if is_sel else (7,7,12))
-                wcard = pygame.Surface((sw2-10, item_h), pygame.SRCALPHA)
-                wcard.fill((*bg2, 200))
-                surf.blit(wcard, (sx0+5, wy))
-                bc2 = GREEN if is_owned else (wp['col'] if is_sel else (36,30,48))
-                pygame.draw.rect(surf, bc2, (sx0+5, wy, sw2-10, item_h), 2 if (is_owned or is_sel) else 1)
-
-                if is_owned:
-                    ob = pygame.Surface((sw2-10, 14), pygame.SRCALPHA)
-                    ob.fill((8,72,16,190))
-                    surf.blit(ob, (sx0+5, wy))
-                    draw_text(surf, "EQUIPPED", sx0+sw2//2, wy+2, font_sm, GREEN, center=True)
-
-                y0 = wy + (16 if is_owned else 4)
-                # OP weapon special treatment
-                is_op = wp.get('id') == 'abyssal'
-                name_col = (220,0,255) if is_op else wp['col']
-                draw_text(surf, wp['name'][:16], sx0+8, y0, font_sm, name_col)
-                price_str = "FREE" if wp['cost']==0 else f"§{wp['cost']:,}"
-                pc = GREEN if can_buy else RED
-                draw_text(surf, price_str, sx0+sw2-8-font_sm.size(price_str)[0], y0, font_sm, pc)
-                draw_text(surf, f"DMG:{wp['dmg']}  RNG:{wp['range']}", sx0+8, y0+16, font_sm, (155,155,175))
-
-            total_pages = math.ceil(len(WEAPONS)/per_page) if per_page else 1
-            if total_pages > 1:
-                draw_text(surf, f"pg {sel_page+1}/{total_pages}", sx0+sw2-8, SH-38, font_sm, GRAY)
-
-        else:
-            # ── Utilities: 2-column grid (matches weapon list style) ──
-            util_list = [u for u in UTILITIES if u['id'] != 'none']
-            item_h2 = 72
-            items_per_row = 2
-            item_w = (sw2 - 14) // items_per_row - 2
-
-            for j, ut in enumerate(util_list):
-                uidx = j + 1  # actual index in UTILITIES (skip 'none' at 0)
-                col_j = j % items_per_row
-                row_j = j // items_per_row
-                ux = sx0 + 4 + col_j * (item_w + 6)
-                uy = content_y + row_j * (item_h2 + 4)
-                if uy + item_h2 > SH - 36: break
-
-                is_owned_ut = ut['id'] == owned_utility
-                is_sel_ut = uidx == shop_utility_idx
-                can_buy_ut = player_credits >= ut['cost']
-
-                bg3 = (6,22,22) if is_owned_ut else ((14,14,26) if is_sel_ut else (7,7,12))
-                ucard = pygame.Surface((item_w, item_h2), pygame.SRCALPHA)
-                ucard.fill((*bg3, 200))
-                surf.blit(ucard, (ux, uy))
-                uc = CYAN if is_owned_ut else (AMBER if is_sel_ut else (36,36,55))
-                pygame.draw.rect(surf, uc, (ux, uy, item_w, item_h2), 2 if (is_owned_ut or is_sel_ut) else 1)
-
-                if is_owned_ut:
-                    ub = pygame.Surface((item_w, 14), pygame.SRCALPHA)
-                    ub.fill((6,55,55,190))
-                    surf.blit(ub, (ux, uy))
-                    draw_text(surf, "EQUIP", ux+item_w//2, uy+2, font_sm, CYAN, center=True)
-
-                uy0 = uy + (15 if is_owned_ut else 4)
-                draw_text(surf, ut['name'][:14], ux+5, uy0, font_sm, CYAN if is_owned_ut else WHITE)
-                up_str = f"§{ut['cost']}" if ut['cost'] else "FREE"
-                draw_text(surf, up_str, ux+item_w-4-font_sm.size(up_str)[0], uy0, font_sm,
-                          GREEN if can_buy_ut else RED)
-                # Bonus stats row
-                bonuses = []
-                if ut.get('light_bonus'): bonuses.append(f"+{ut['light_bonus']}LT")
-                if ut.get('speed_bonus'): bonuses.append(f"+{int(ut['speed_bonus']*100)}%SP")
-                if ut.get('stamina_bonus'): bonuses.append(f"+{int(ut['stamina_bonus'])}ST")
-                draw_text(surf, ' '.join(bonuses) or '—', ux+5, uy0+16, font_sm, GOLD)
-                # Short description
-                desc_text = ut['desc'][:20]
-                draw_text(surf, desc_text, ux+5, uy0+32, font_sm, (70,80,95))
-
-        # Shop bottom hint
-        hint_shop = pygame.Surface((sw2, 28), pygame.SRCALPHA)
-        hint_shop.fill((0,0,0,170))
-        surf.blit(hint_shop, (sx0, SH-32))
-        draw_text(surf, "W/S:Scroll  TAB:Tab  E:Buy  [T]:Close  ESC:Close",
-                  sx0+sw2//2, SH-24, font_sm, GRAY, center=True)
+        draw_shop(surf, font_title, font_md, font_sm,
+                  WEAPONS, owned_weapon, player_credits,
+                  shop_weapon_idx, tick,
+                  shop_tab=shop_tab,
+                  owned_utility_id=owned_utility,
+                  utility_selected_idx=shop_utility_idx)
 
 
 def draw_moon_select_overlay(surf, font_title, font_md, font_sm, moons, moon_weather,
@@ -2483,7 +2494,8 @@ def draw_travel_screen(surf, font_title, font_md, font_sm, cave, progress, tick)
     wc = WEATHER_INFO.get(CURRENT_WEATHER, WEATHER_INFO['STILL'])
     draw_text(surf, f"{wc['icon']} Conditions: {CURRENT_WEATHER}  —  {wc['desc']}", SW//2, by+28, font_sm, wc['col'], center=True)
 
-CURRENT_WEATHER = 'STILL'  # global set during travel
+CURRENT_WEATHER  = 'STILL'  # global set during travel
+CURRENT_DANGER   = 1       # 1-10 danger level, scales enemy HP
 
 # ─────────────────────────────────────────────────────────────────
 #  MAIN GAME CLASS
@@ -2567,6 +2579,7 @@ class Game:
         self.loot_drops: List[LootDrop] = []
         self.particles:  List[Particle] = []
         self.swing_efx:  List[SwingEffect] = []
+        self.beetle_projectiles: List[BeetleProjectile] = []
         self.lighting    = Lighting()
         self.current_moon = None
         self.current_weather = 'STILL'
@@ -2700,8 +2713,9 @@ class Game:
         self.notifications.append({'text':text,'col':col,'ttl':3.0})
 
     def _start_run(self, moon_data, weather):
-        global CURRENT_WEATHER
+        global CURRENT_WEATHER, CURRENT_DANGER
         CURRENT_WEATHER       = weather
+        CURRENT_DANGER        = moon_data.get('danger', 1)
         self.current_moon    = moon_data
         self.current_weather = weather
         self.mapgen          = MapGen(moon_data, weather)
@@ -2735,6 +2749,7 @@ class Game:
 
         self.particles  = []
         self.swing_efx  = []
+        self.beetle_projectiles = []
 
         sx, sy = self.mapgen.player_start
         self.cam_x = float(sx*TILE - SW//2)
@@ -2781,7 +2796,15 @@ class Game:
             return
 
         if self.days_left <= 0:
-            self._notify("Out of days. Quota missed.", RED)
+            # QUOTA FAILURE — reset credits and equipment back to defaults
+            self._notify("⚠ QUOTA MISSED — Credits and gear reset!", RED)
+            self.player_credits = 0
+            self.owned_weapon   = 'shovel'
+            self.owned_utility  = 'none'
+            self.quota_filled   = 0
+            self.days_left      = 3
+            self.quota_target   = self.QUOTA_BASE
+            self.save_game(self._save_slot)
             self.state = GS.SHIP_HUB
             return
 
@@ -2848,36 +2871,44 @@ class Game:
 
         # ── Ship / Cave hub ──
         elif self.state == GS.SHIP_HUB:
-            # T key toggles shop panel open/closed
-            if k == pygame.K_t:
+            # TAB key toggles shop open/closed (opens full-screen shop overlay)
+            if k == pygame.K_TAB:
                 self._hub_shop_open = not self._hub_shop_open
 
-            # Cave navigation — W/S (only when shop not intercepting)
-            if k in (pygame.K_w, pygame.K_UP):
-                if not self._hub_shop_open:
-                    self.selected_moon_idx = max(0, self.selected_moon_idx - 1)
-                else:
-                    self.shop_selected_idx = max(0, self.shop_selected_idx - 1)
-            if k in (pygame.K_s, pygame.K_DOWN):
-                if not self._hub_shop_open:
-                    self.selected_moon_idx = min(len(MOONS)-1, self.selected_moon_idx + 1)
-                else:
-                    if self._shop_tab == 0:
+            # When shop is open, all navigation goes to shop
+            if self._hub_shop_open:
+                # T switches between Weapons/Utilities tabs
+                if k == pygame.K_t:
+                    self._shop_tab = 1 - self._shop_tab
+
+                if self._shop_tab == 0:
+                    # Weapons navigation
+                    if k == pygame.K_UP:
+                        self.shop_selected_idx = max(0, self.shop_selected_idx - 1)
+                    if k == pygame.K_DOWN:
                         self.shop_selected_idx = min(len(WEAPONS)-1, self.shop_selected_idx + 1)
-                    else:
+                    if k == pygame.K_LEFT:
+                        self.shop_selected_idx = (self.shop_selected_idx - 1) % len(WEAPONS)
+                    if k == pygame.K_RIGHT:
+                        self.shop_selected_idx = (self.shop_selected_idx + 1) % len(WEAPONS)
+                else:
+                    # Utilities navigation — all arrow keys work
+                    if k in (pygame.K_LEFT, pygame.K_UP):
+                        self._shop_utility_idx = max(1, self._shop_utility_idx - 1)
+                    if k in (pygame.K_RIGHT, pygame.K_DOWN):
                         self._shop_utility_idx = min(len(UTILITIES)-1, self._shop_utility_idx + 1)
+            else:
+                # Cave navigation — only when shop is closed
+                if k in (pygame.K_UP, pygame.K_LEFT):
+                    self.selected_moon_idx = max(0, self.selected_moon_idx - 1)
+                if k in (pygame.K_DOWN, pygame.K_RIGHT):
+                    self.selected_moon_idx = min(len(MOONS)-1, self.selected_moon_idx + 1)
+                if k == pygame.K_PAGEUP:
+                    self.selected_moon_idx = max(0, self.selected_moon_idx - 1)
+                if k == pygame.K_PAGEDOWN:
+                    self.selected_moon_idx = min(len(MOONS)-1, self.selected_moon_idx + 1)
 
-            # Cave nav always works regardless of shop state
-            if k == pygame.K_PAGEUP:
-                self.selected_moon_idx = max(0, self.selected_moon_idx - 1)
-            if k == pygame.K_PAGEDOWN:
-                self.selected_moon_idx = min(len(MOONS)-1, self.selected_moon_idx + 1)
-
-            # Shop tab switch via TAB (when shop is open)
-            if k == pygame.K_TAB and self._hub_shop_open:
-                self._shop_tab = 1 - self._shop_tab
-
-            # Shop buy with E (when shop open)
+            # Shop buy with E or SPACE (when shop open, SPACE descends when shop closed)
             if k == pygame.K_e and self._hub_shop_open:
                 if self._shop_tab == 0:
                     wp = WEAPONS[self.shop_selected_idx]
@@ -2902,8 +2933,8 @@ class Game:
                     else:
                         self._notify(f"Need §{ut['cost']}", RED)
 
-            # Descend into cave — SPACE always launches cave
-            if k == pygame.K_SPACE:
+            # Descend into cave — SPACE only launches when shop is closed
+            if k == pygame.K_SPACE and not self._hub_shop_open:
                 moon = MOONS[self.selected_moon_idx]
                 is_unlocked = moon['id'] in self.unlocked_caves
                 if not is_unlocked:
@@ -2945,9 +2976,9 @@ class Game:
                     self.shop_selected_idx = (self.shop_selected_idx - 1) % n
                 if k == pygame.K_RIGHT:
                     self.shop_selected_idx = (self.shop_selected_idx + 1) % n
-                if k in (pygame.K_UP, pygame.K_w):
+                if k == pygame.K_UP:
                     self.shop_selected_idx = (self.shop_selected_idx - 4) % n
-                if k in (pygame.K_DOWN, pygame.K_s):
+                if k == pygame.K_DOWN:
                     self.shop_selected_idx = (self.shop_selected_idx + 4) % n
                 if k == pygame.K_SPACE:
                     wp = WEAPONS[self.shop_selected_idx]
@@ -3218,7 +3249,7 @@ class Game:
             # Warn on high proximity
             if min_enemy_dist < 200 and alive_creatures:
                 if random.random() < 0.15:
-                    self._notify("⚠ Something is close...", RED)
+                    pass  # proximity alert removed
             elif move_noise > 0.3:
                 if random.random() < 0.08:
                     self._notify("⚠ Something heard that...", AMBER)
@@ -3246,12 +3277,29 @@ class Game:
         for c in self.creatures:
             detect_r = self._base_detect_radius + getattr(c, '_threat_detect_bonus', 0)
             hit = c.update(dt, self.player.px, self.player.py, self.mapgen, detect_r)
-            if hit:
+            if hit is True:
                 self.player.take_hit(c.dmg)
                 if not self.player.alive:
                     self._notify("You died. Cargo lost.", RED)
                     self.state = GS.GAME_OVER
                     return
+            elif isinstance(hit, tuple) and hit[0] == 'shoot':
+                # Bombardier beetle fires an acid projectile
+                _, ox, oy = hit
+                self.beetle_projectiles.append(
+                    BeetleProjectile(ox, oy, self.player.px, self.player.py)
+                )
+
+        # Update beetle projectiles
+        for bp in self.beetle_projectiles:
+            hit_player = bp.update(dt, self.player.px, self.player.py, self.mapgen)
+            if hit_player:
+                self.player.take_hit(BeetleProjectile.DAMAGE)
+                if not self.player.alive:
+                    self._notify("Dissolved by acid. Cargo lost.", RED)
+                    self.state = GS.GAME_OVER
+                    return
+        self.beetle_projectiles = [bp for bp in self.beetle_projectiles if bp.alive]
 
         # Tick down the spawn-protection cooldown
         if self._ship_exit_cooldown > 0:
@@ -3398,6 +3446,9 @@ class Game:
 
             for s in self.swing_efx:
                 s.draw(surf, cam_x_draw, cam_y_draw)
+
+            for bp in self.beetle_projectiles:
+                bp.draw(surf, cam_x_draw, cam_y_draw)
 
             for c in self.creatures:
                 c.draw(surf, cam_x_draw, cam_y_draw)
