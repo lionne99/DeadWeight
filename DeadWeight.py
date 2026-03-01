@@ -1,5 +1,5 @@
 """
-SCRAP MONKEY — Cave Extraction Co.
+DEAD WEIGHT — Cave Extraction Co.
 ====================================
 A top-down 2D survival scavenging game inspired by Lethal Company.
 Subterranean Cave Edition — descend into the darkness, miner.
@@ -194,10 +194,10 @@ LOOT_TABLE = [
     dict(name='Drill Core',      weight=2.0, col=(80,220,160),  shape='circle'),
     dict(name='Fossil',          weight=1.5, col=(180,160,120), shape='rect'),
     dict(name='Luminite',        weight=1.0, col=(100,80,255),  shape='diamond'),
-    dict(name='Iron Safe',       weight=4.0, col=(80,80,100),   shape='rect'),
+    dict(name='Iron Safe',       weight=3.5, col=(80,80,100),   shape='rect'),
     dict(name='Cave Pearl',      weight=1.5, col=AMBER,         shape='circle'),
     dict(name='Ruby Vein',       weight=1.0, col=(255,60,80),   shape='diamond'),
-    dict(name='Miner Flask',     weight=0.5, col=(80,200,120),  shape='circle'),
+    dict(name='Miner Flask',     weight=1.0, col=(80,200,120),  shape='circle'),
 ]
 
 # ─────────────────────────────────────────────────────────────────
@@ -232,12 +232,14 @@ UTILITIES = [
          light_bonus=0, speed_bonus=0.0, stamina_bonus=40.0),
     dict(id='miners_kit',     name="Miner's Kit",      cost=900,  desc='Light+speed combo.',
          light_bonus=40, speed_bonus=0.05, stamina_bonus=0.0),
-    dict(id='adrenaline',     name='Adrenaline Shot',  cost=1100, desc='+20 stamina, +5% speed.',
+    dict(id='adrenaline',     name='Super Boots',  cost=1100, desc='+20 stamina, +5% speed.',
          light_bonus=0, speed_bonus=0.05, stamina_bonus=20.0),
     dict(id='full_rig',       name='Full Rig',         cost=2000, desc='All bonuses. Heavy.',
          light_bonus=60, speed_bonus=0.04, stamina_bonus=30.0),
-    dict(id='backpack',       name='Backpack',         cost=800,  desc='+8 carry capacity.',
-         light_bonus=0, speed_bonus=0.0, stamina_bonus=0.0, carry_bonus=8.0),
+    dict(id='backpack',       name='Backpack',         cost=800,  desc='+4 carry capacity.',
+         light_bonus=0, speed_bonus=0.0, stamina_bonus=0.0, carry_bonus=4.0),
+    dict(id='steroids',       name='Steroids',         cost=800, desc='+5 Kg capacity.',
+         light_bonus=0, speed_bonus=0.0, stamina_bonus=0.0, carry_bonus=5.0),
 ]
 
 # ─────────────────────────────────────────────────────────────────
@@ -1152,7 +1154,7 @@ class Creature:
         self.py     = float(ty*TILE + TILE//2)
         self.etype  = etype
         base_hp = self.HP_TABLE.get(etype, 60)
-        danger_scale = 1.0 + (CURRENT_DANGER - 1) * 0.12  # +12% HP per danger level above 1
+        danger_scale = 1.0 + (CURRENT_DANGER - 1) * 0.22  # +22% HP per danger level above 1 (steeper scaling)
         self.hp_max = int(base_hp * danger_scale)
         self.hp     = float(self.hp_max)
         self.dmg    = self.DMG_TABLE.get(etype, 15)
@@ -1407,7 +1409,7 @@ class Player:
     MAX_HP      = 100
     SPEED       = 210
     SPRINT_MULT = 1.65
-    CARRY_MAX   = 12.0
+    CARRY_MAX   = 10
     BASE_MAX_STAMINA = 100.0
     STAMINA_DRAIN  = 38.0   # per second while sprinting
     STAMINA_REGEN  = 7.0    # base per second — further slowed by weight
@@ -1560,10 +1562,44 @@ class Player:
         moved_y = not blocked_y(self.px, new_py)
         if moved_x: self.px = new_px
         if moved_y: self.py = new_py
-        # Corner nudge: if diagonal move is blocked, try sliding along walls
+
+        # ── Corner unstuck: if diagonal is blocked try each axis with a small nudge ──
         if not moved_x and not moved_y and mx != 0 and my != 0:
-            if not blocked_x(new_px, self.py): self.px = new_px
-            elif not blocked_y(self.px, new_py): self.py = new_py
+            # Try a tiny perpendicular slide to escape the corner
+            nudge = hw * 0.5
+            for ndx, ndy in [(nudge, 0), (-nudge, 0), (0, nudge), (0, -nudge)]:
+                if not blocked_x(new_px, self.py + ndy):
+                    self.px = new_px
+                    self.py += ndy
+                    break
+                if not blocked_y(self.px + ndx, new_py):
+                    self.py = new_py
+                    self.px += ndx
+                    break
+
+        # ── Depenetration: push player out of any wall they ended up inside ──
+        for _attempt in range(4):
+            tx_c = int(self.px // TILE)
+            ty_c = int(self.py // TILE)
+            if mapgen.walkable(tx_c, ty_c):
+                break  # we're in open space, done
+            # Find nearest open tile and nudge toward its centre
+            best_dist = 9999.0
+            best_dx2, best_dy2 = 0.0, 0.0
+            for dty in range(-2, 3):
+                for dtx in range(-2, 3):
+                    ntx, nty = tx_c + dtx, ty_c + dty
+                    if mapgen.walkable(ntx, nty):
+                        cx2 = ntx * TILE + TILE // 2
+                        cy2 = nty * TILE + TILE // 2
+                        d2 = math.hypot(cx2 - self.px, cy2 - self.py)
+                        if d2 < best_dist:
+                            best_dist = d2
+                            best_dx2 = cx2 - self.px
+                            best_dy2 = cy2 - self.py
+            if best_dist < 9999.0 and best_dist > 0:
+                self.px += best_dx2 / best_dist * 4.0
+                self.py += best_dy2 / best_dist * 4.0
 
         # Realistic alternating-leg gait animation
         if mx or my:
@@ -1752,33 +1788,153 @@ def draw_hud(surf, player, moon, weather, quota_filled, quota_target, days_left,
 #  SCREENS
 # ─────────────────────────────────────────────────────────────────
 def draw_title_screen(surf, font_title, font_md, font_sm, tick, save_summaries, selected_slot,
-                      hovered_descend=False, delete_confirm_slot=None):
+                      hovered_descend=False, delete_confirm_slot=None,
+                      naming_slot=None, naming_text=""):
     """Title screen with save file selection, Descend button, and delete/restart option."""
-    surf.fill((4, 3, 6))
-    # Cave stalactites
-    for i in range(0, SW, 45):
-        h = 30 + int(math.sin(i*0.15)*18) + int(math.sin(tick*0.01 + i*0.05)*5)
-        pygame.draw.polygon(surf, (12,10,16), [(i, 0), (i+22, 0), (i+11, h)])
-    for i in range(0, SW, 55):
-        h = 25 + int(math.sin(i*0.2)*14)
-        pygame.draw.polygon(surf, (10,8,14), [(i, SH), (i+26, SH), (i+13, SH-h)])
-    for y in range(0, SH, 6):
-        pygame.draw.line(surf, (6,5,9), (0,y),(SW,y))
-    # Glowing dots
-    rng = random.Random(77)
-    for _ in range(30):
-        gx = rng.randint(0, SW); gy = rng.randint(50, SH-60)
-        ga = int(40 + 30*abs(math.sin(tick*0.02 + gx*0.01)))
-        gs2 = pygame.Surface((8,8), pygame.SRCALPHA)
-        pygame.draw.circle(gs2, (80,200,120,ga), (4,4), 3)
-        surf.blit(gs2, (gx-4, gy-4))
+    # ── Deep cave background ──
+    surf.fill((3, 2, 5))
+
+    # Far background gradient (deep void)
+    for y in range(SH):
+        frac = y / SH
+        r = int(3 + 8 * frac)
+        g = int(2 + 5 * frac)
+        b = int(5 + 12 * frac)
+        pygame.draw.line(surf, (r, g, b), (0, y), (SW, y))
+
+    # ── Rock texture layer (mid-distance rock face) ──
+    rng2 = random.Random(42)
+    for _ in range(180):
+        rx = rng2.randint(0, SW)
+        ry = rng2.randint(80, SH - 80)
+        rw = rng2.randint(20, 90)
+        rh = rng2.randint(6, 18)
+        rc = rng2.randint(10, 22)
+        pygame.draw.ellipse(surf, (rc, rc-2, rc+3), (rx, ry, rw, rh))
+
+    # ── Deep background stalactites (far — darker, shorter) ──
+    rng_bg = random.Random(101)
+    for i in range(0, SW + 60, 38):
+        seed_x = i
+        bg_h = 22 + int(math.sin(seed_x * 0.13) * 14) + rng_bg.randint(0, 18)
+        bg_w = rng_bg.randint(6, 14)
+        col_v = rng_bg.randint(14, 22)
+        pygame.draw.polygon(surf, (col_v, col_v - 2, col_v + 4),
+                            [(i, 0), (i + bg_w, 0), (i + bg_w // 2, bg_h)])
+
+    # ── Deep background stalagmites (far — darker) ──
+    rng_bgf = random.Random(202)
+    for i in range(0, SW + 60, 44):
+        seed_x = i
+        bg_h = 18 + int(math.sin(seed_x * 0.17) * 10) + rng_bgf.randint(0, 14)
+        bg_w = rng_bgf.randint(5, 13)
+        col_v = rng_bgf.randint(12, 20)
+        pygame.draw.polygon(surf, (col_v, col_v, col_v + 2),
+                            [(i, SH), (i + bg_w, SH), (i + bg_w // 2, SH - bg_h)])
+
+    # ── Foreground stalactites (ceiling, prominent, animated drip) ──
+    rng_s = random.Random(7)
+    stals = []
+    for i in range(0, SW + 80, 52):
+        h = 55 + int(math.sin(i * 0.11) * 32) + rng_s.randint(0, 40)
+        w = rng_s.randint(14, 32)
+        shade = rng_s.randint(28, 48)
+        has_drip = rng_s.random() < 0.55
+        stals.append((i, h, w, shade, has_drip))
+
+    for (sx2, sh2, sw2, shade, has_drip) in stals:
+        # Main spike
+        pts = [(sx2, 0), (sx2 + sw2, 0), (sx2 + sw2 // 2, sh2)]
+        pygame.draw.polygon(surf, (shade, shade - 4, shade + 6), pts)
+        # Highlight edge
+        pygame.draw.line(surf, (shade + 18, shade + 14, shade + 22),
+                         (sx2 + sw2 // 2 - 2, 0), (sx2 + sw2 // 2 - 1, sh2 - 8), 1)
+        # Secondary smaller spike beside it
+        if sw2 > 18:
+            pts2 = [(sx2 + sw2 - 4, 0), (sx2 + sw2 + 8, 0), (sx2 + sw2 + 2, sh2 - 22)]
+            pygame.draw.polygon(surf, (shade - 6, shade - 8, shade), pts2)
+        # Animated water drip
+        if has_drip:
+            drip_phase = (tick * 0.018 + sx2 * 0.07) % 1.0
+            drip_y = int(sh2 + drip_phase * (SH // 2 - sh2 - 20))
+            drip_a = int(200 - drip_phase * 180)
+            if drip_a > 20:
+                ds = pygame.Surface((6, 6), pygame.SRCALPHA)
+                pygame.draw.circle(ds, (80, 160, 220, drip_a), (3, 3), 2)
+                surf.blit(ds, (sx2 + sw2 // 2 - 3, drip_y))
+
+    # ── Foreground stalagmites (floor, prominent) ──
+    rng_m = random.Random(13)
+    for i in range(0, SW + 80, 60):
+        h = 40 + int(math.sin(i * 0.14) * 28) + rng_m.randint(0, 38)
+        w = rng_m.randint(12, 28)
+        shade = rng_m.randint(24, 44)
+        pts = [(i, SH), (i + w, SH), (i + w // 2, SH - h)]
+        pygame.draw.polygon(surf, (shade, shade - 2, shade + 4), pts)
+        # Highlight
+        pygame.draw.line(surf, (shade + 14, shade + 10, shade + 18),
+                         (i + w // 2 + 1, SH - h + 6), (i + w // 2 + 1, SH - 8), 1)
+        # Cluster: small spike next to it
+        if w > 16:
+            cw = rng_m.randint(5, 10)
+            ch = int(h * 0.6) + rng_m.randint(-8, 8)
+            pts2 = [(i + w + 2, SH), (i + w + 2 + cw, SH), (i + w + 2 + cw // 2, SH - ch)]
+            pygame.draw.polygon(surf, (shade - 8, shade - 8, shade), pts2)
+
+    # ── Bioluminescent crystal clusters (scattered, glowing) ──
+    rng_c = random.Random(55)
+    crystal_spots = [(rng_c.randint(40, SW - 40), rng_c.randint(60, SH - 80)) for _ in range(18)]
+    crystal_cols = [(80, 220, 130), (60, 180, 255), (200, 80, 255), (255, 200, 50),
+                    (60, 255, 200), (255, 100, 120)]
+    for idx2, (cgx, cgy) in enumerate(crystal_spots):
+        ccol = crystal_cols[idx2 % len(crystal_cols)]
+        pulse = int(35 + 25 * abs(math.sin(tick * 0.025 + idx2 * 0.7)))
+        # Glow halo
+        ghalo = pygame.Surface((28, 28), pygame.SRCALPHA)
+        pygame.draw.circle(ghalo, (*ccol, pulse), (14, 14), 13)
+        surf.blit(ghalo, (cgx - 14, cgy - 14))
+        # Crystal shard — triangle pointing up
+        shard_h = rng_c.randint(6, 14)
+        shard_w = rng_c.randint(4, 8)
+        pygame.draw.polygon(surf, ccol,
+                            [(cgx - shard_w, cgy + shard_h),
+                             (cgx + shard_w, cgy + shard_h),
+                             (cgx, cgy - shard_h)])
+        # Bright tip
+        pygame.draw.circle(surf, (255, 255, 255), (cgx, cgy - shard_h), 1)
+
+    # ── Cave moss patches (top edge of ceiling rock) ──
+    rng_moss = random.Random(88)
+    for mx2 in range(0, SW, 28):
+        mh2 = rng_moss.randint(2, 9)
+        ma = int(50 + 30 * abs(math.sin(tick * 0.015 + mx2 * 0.04)))
+        ms = pygame.Surface((24, mh2), pygame.SRCALPHA)
+        ms.fill((20, rng_moss.randint(60, 110), 30, ma))
+        surf.blit(ms, (mx2, 0))
+
+    # ── Floating dust motes ──
+    rng_d = random.Random(99)
+    for di in range(22):
+        dx2 = (rng_d.randint(0, SW) + int(tick * (0.2 + di * 0.03))) % SW
+        dy2 = (rng_d.randint(40, SH - 60) + int(tick * (0.1 + di * 0.015))) % (SH - 100) + 40
+        da = int(25 + 20 * abs(math.sin(tick * 0.02 + di)))
+        dsurf = pygame.Surface((4, 4), pygame.SRCALPHA)
+        pygame.draw.circle(dsurf, (180, 200, 255, da), (2, 2), 1)
+        surf.blit(dsurf, (dx2, dy2))
+
+    # ── Wet cave floor sheen (bottom strip) ──
+    for fy in range(SH - 18, SH):
+        fa = int(30 + 20 * ((fy - (SH - 18)) / 18))
+        fs = pygame.Surface((SW, 1), pygame.SRCALPHA)
+        fs.fill((40, 80, 120, fa))
+        surf.blit(fs, (0, fy))
 
     # Title
     t = math.sin(tick*0.03)*6
     glow_surf = pygame.Surface((560,80), pygame.SRCALPHA)
     glow_surf.fill((0,40,0,40))
     surf.blit(glow_surf, (SW//2-280, 88+int(t)))
-    draw_text(surf, "SCRAP MONKEY", SW//2, 100+int(t), font_title, GREEN, center=True, shadow=True)
+    draw_text(surf, "DEAD WEIGHT", SW//2, 100+int(t), font_title, GREEN, center=True, shadow=True)
     draw_text(surf, "CAVE EXTRACTION CO.", SW//2, 158, font_md, AMBER, center=True, shadow=True)
     pygame.draw.line(surf, DKGREEN, (SW//2-240, 192), (SW//2+240, 192), 1)
 
@@ -1821,7 +1977,10 @@ def draw_title_screen(surf, font_title, font_md, font_sm, tick, save_summaries, 
         header = pygame.Surface((slot_w, 20), pygame.SRCALPHA)
         header.fill((60,0,0,160) if is_del_confirm else ((0,60,0,160) if is_sel else (0,0,0,120)))
         surf.blit(header, (sx, sy))
-        draw_text(surf, f"SAVE SLOT {slot+1}", sx+8, sy+3, font_sm,
+        # Show custom name if set, otherwise "SAVE SLOT N"
+        _sname = s.get('save_name', '') if s else ''
+        _slabel = _sname if _sname else f"SAVE SLOT {slot+1}"
+        draw_text(surf, _slabel, sx+8, sy+3, font_sm,
                   RED if is_del_confirm else (GREEN if is_sel else LTGRAY))
 
         if is_del_confirm:
@@ -1836,14 +1995,15 @@ def draw_title_screen(surf, font_title, font_md, font_sm, tick, save_summaries, 
             draw_text(surf, ts, sx+8, sy+62, font_sm, GRAY)
             weapon_str = s.get('owned_weapon','')[:8].upper()
             draw_text(surf, weapon_str, sx+slot_w-10-font_sm.size(weapon_str)[0], sy+26, font_sm, AMBER)
-            # Delete button hint on selected
+            # Hints on selected slot
             if is_sel:
-                draw_text(surf, "[DEL] Delete Save", sx+slot_w-10-font_sm.size("[DEL] Delete Save")[0], sy+76, font_sm, (100,50,50))
+                draw_text(surf, "[DEL] Delete", sx+8, sy+76, font_sm, (100,50,50))
+                draw_text(surf, "[F2] Rename", sx+slot_w-10-font_sm.size("[F2] Rename")[0], sy+76, font_sm, (60,100,140))
         else:
             draw_text(surf, "— NEW GAME —", sx + slot_w//2, sy+48, font_md, GRAY, center=True)
 
     # Slot navigation hint
-    draw_text(surf, "← → to select   [DEL] Delete save   SPACE/Click DESCEND to begin",
+    draw_text(surf, "← → to select   [DEL] Delete   [F2] Rename   SPACE to begin",
               SW//2, slots_y + slot_h + 10, font_sm, GRAY, center=True)
 
     # ── DESCEND Button ──
@@ -1857,9 +2017,42 @@ def draw_title_screen(surf, font_title, font_md, font_sm, tick, save_summaries, 
     pygame.draw.rect(surf, (*desc_col, 200), (btn_x, btn_y, btn_w, btn_h), 3)
     draw_text(surf, "▼  DESCEND  ▼", SW//2, btn_y + 14, font_md, desc_col, center=True, shadow=True)
 
-    # Controls hint
+    # Controls hint — raised so it clears the foreground stalagmites
     draw_text(surf, "WASD:Move  Mouse:Aim  LMB:Attack  E:Pickup  SHIFT:Sprint  TAB:Inventory",
-              SW//2, SH - 22, font_sm, (45,55,45), center=True)
+              SW//2, SH - 68, font_sm, (160, 180, 160), center=True)
+
+    # ── Naming modal overlay ──
+    if naming_slot is not None:
+        # Dark vignette
+        veil = pygame.Surface((SW, SH), pygame.SRCALPHA)
+        veil.fill((0, 0, 0, 160))
+        surf.blit(veil, (0, 0))
+        # Modal box
+        mx2, my2, mw, mh = SW//2 - 260, SH//2 - 62, 520, 124
+        modal = pygame.Surface((mw, mh), pygame.SRCALPHA)
+        modal.fill((8, 14, 22, 240))
+        surf.blit(modal, (mx2, my2))
+        pygame.draw.rect(surf, (60, 140, 200), (mx2, my2, mw, mh), 2)
+        # Title
+        draw_text(surf, f"NAME SAVE SLOT {naming_slot+1}", SW//2, my2 + 10, font_md, (120, 200, 255), center=True)
+        pygame.draw.line(surf, (40, 80, 120), (mx2+16, my2+30), (mx2+mw-16, my2+30), 1)
+        # Text input box
+        ibox_x, ibox_y, ibox_w, ibox_h = mx2+20, my2+40, mw-40, 32
+        pygame.draw.rect(surf, (4, 8, 16), (ibox_x, ibox_y, ibox_w, ibox_h))
+        pygame.draw.rect(surf, (80, 160, 220), (ibox_x, ibox_y, ibox_w, ibox_h), 2)
+        # Cursor blink
+        cursor_vis = (pygame.time.get_ticks() // 500) % 2 == 0
+        display_text = naming_text + ("|" if cursor_vis else " ")
+        draw_text(surf, display_text or "|", ibox_x + 8, ibox_y + 7, font_md, WHITE)
+        # Placeholder
+        if not naming_text:
+            draw_text(surf, "Enter a name…", ibox_x + 8, ibox_y + 7, font_md, (60, 80, 100))
+        # Sub-hints
+        draw_text(surf, "ENTER: Confirm   ESC: Cancel   (max 24 chars)",
+                  SW//2, my2 + 84, font_sm, (80, 120, 160), center=True)
+        # Char count
+        cc_str = f"{len(naming_text)}/24"
+        draw_text(surf, cc_str, mx2+mw-20-font_sm.size(cc_str)[0], my2+84, font_sm, (60,90,120))
 
     return pygame.Rect(btn_x, btn_y, btn_w, btn_h)
 
@@ -2042,7 +2235,8 @@ def draw_ship_hub(surf, font_title, font_md, font_sm, moons, moon_weather,
 
 def draw_shop(surf, font_title, font_md, font_sm, weapons, owned_weapon_id,
               player_credits, selected_idx, tick,
-              shop_tab=0, owned_utility_id='none', utility_selected_idx=0):
+              shop_tab=0, owned_utility_id='none', utility_selected_idx=0,
+              owned_weapons=None):
     """
     shop_tab: 0 = Weapons, 1 = Utilities
     """
@@ -2096,6 +2290,7 @@ def draw_shop(surf, font_title, font_md, font_sm, weapons, owned_weapon_id,
             cy = start_y + draw_row*(card_h+8)
 
             owned    = (wp['id'] == owned_weapon_id)
+            purchased = (owned_weapons is not None and wp['id'] in owned_weapons and not owned)
             can_buy  = player_credits >= wp['cost'] and not owned
             selected = (i == selected_idx)
 
@@ -2108,12 +2303,12 @@ def draw_shop(surf, font_title, font_md, font_sm, weapons, owned_weapon_id,
 
             tier_accent = [(80,80,80),(100,180,120),(80,180,255),(255,140,20),(200,0,255)][min(tier,4)]
 
-            bg_col = (10,30,12) if owned else ((20,16,28) if selected else (8,8,14))
+            bg_col = (10,30,12) if owned else ((6,18,30) if purchased else ((20,16,28) if selected else (8,8,14)))
             card = pygame.Surface((card_w, card_h), pygame.SRCALPHA)
             card.fill((*bg_col, 220))
             surf.blit(card, (cx,cy))
 
-            border_col = GREEN if owned else (wp['col'] if selected else tier_accent)
+            border_col = GREEN if owned else (CYAN if purchased else (wp['col'] if selected else tier_accent))
             border_w = 3 if owned else (2 if selected else 1)
             pygame.draw.rect(surf, border_col, (cx, cy, card_w, card_h), border_w)
 
@@ -2122,6 +2317,11 @@ def draw_shop(surf, font_title, font_md, font_sm, weapons, owned_weapon_id,
                 badge.fill((10,120,30,200))
                 surf.blit(badge, (cx, cy))
                 draw_text(surf, "EQUIPPED", cx + card_w//2, cy+2, font_sm, GREEN, center=True)
+            elif purchased:
+                pbadge = pygame.Surface((card_w, 14), pygame.SRCALPHA)
+                pbadge.fill((10,40,70,200))
+                surf.blit(pbadge, (cx, cy))
+                draw_text(surf, "OWNED  —  E: Equip", cx + card_w//2, cy+2, font_sm, CYAN, center=True)
 
             if selected and not owned:
                 glow = pygame.Surface((card_w+8, card_h+8), pygame.SRCALPHA)
@@ -2129,7 +2329,7 @@ def draw_shop(surf, font_title, font_md, font_sm, weapons, owned_weapon_id,
                 pygame.draw.rect(glow, (*wp['col'], gp), (0,0,card_w+8,card_h+8), 3)
                 surf.blit(glow, (cx-4, cy-4))
 
-            y0 = cy + (16 if owned else 4)
+            y0 = cy + (16 if (owned or purchased) else 4)
             draw_text(surf, wp['name'], cx+6, y0, font_md, wp['col'], shadow=True)
 
             if wp['cost'] == 0:
@@ -2283,7 +2483,8 @@ def draw_navigation_terminal(surf, font_title, font_md, font_sm, moons, moon_wea
                               shop_open=False,
                               shop_tab=0, shop_weapon_idx=0, owned_weapon='shovel',
                               owned_utility='none', shop_utility_idx=1,
-                              quota_filled=0, quota_target=600, days_left=3):
+                              quota_filled=0, quota_target=600, days_left=3,
+                              owned_weapons=None):
     """Navigation Terminal — full-screen cave list, with toggleable full-screen shop overlay."""
     if unlocked_caves is None:
         unlocked_caves = {m['id'] for m in moons if m['cost'] == 0}
@@ -2385,7 +2586,8 @@ def draw_navigation_terminal(surf, font_title, font_md, font_sm, moons, moon_wea
                   shop_weapon_idx, tick,
                   shop_tab=shop_tab,
                   owned_utility_id=owned_utility,
-                  utility_selected_idx=shop_utility_idx)
+                  utility_selected_idx=shop_utility_idx,
+                  owned_weapons=owned_weapons if owned_weapons is not None else {owned_weapon})
 
 
 def draw_moon_select_overlay(surf, font_title, font_md, font_sm, moons, moon_weather,
@@ -2500,6 +2702,17 @@ CURRENT_DANGER   = 1       # 1-10 danger level, scales enemy HP
 # ─────────────────────────────────────────────────────────────────
 #  MAIN GAME CLASS
 # ─────────────────────────────────────────────────────────────────
+def _los_clear(mapgen, x1, y1, x2, y2, steps=12):
+    """Bresenham-style LOS: returns True if no wall tiles between (x1,y1)→(x2,y2)."""
+    for i in range(1, steps):
+        t   = i / steps
+        tx  = int((x1 + (x2 - x1) * t) / TILE)
+        ty  = int((y1 + (y2 - y1) * t) / TILE)
+        if not mapgen.walkable(tx, ty):
+            return False
+    return True
+
+
 class Game:
     QUOTA_BASE   = 600
     QUOTA_SCALE  = 1.6
@@ -2519,7 +2732,7 @@ class Game:
             pass
 
         self.screen = pygame.display.set_mode((SW, SH))
-        pygame.display.set_caption("SCRAP MONKEY — Cave Extraction Co.")
+        pygame.display.set_caption("DEAD WEIGHT — Cave Extraction Co.")
         self.clock  = pygame.time.Clock()
 
         # Fonts
@@ -2539,7 +2752,8 @@ class Game:
         self.quota_filled   = 0
         self.quota_round    = 1
         self.days_left      = 3
-        self.owned_weapon   = 'shovel'
+        self.owned_weapon   = 'shovel'   # currently equipped weapon id
+        self.owned_weapons  = {'fists','shovel'}  # all purchased weapons
         self.owned_utility  = 'none'
         self.moon_weather: Dict[str, str] = {}
         self._roll_weather()
@@ -2559,6 +2773,8 @@ class Game:
         self._descend_btn_rect = None  # updated each frame for click detection
         self._title_mouse_on_btn = False
         self._delete_confirm_slot = None  # slot pending deletion confirm (None = no confirm)
+        self._naming_slot     = None   # slot being renamed (None = not active)
+        self._naming_text     = ""     # current text input while naming
         self._hub_shop_open   = True   # whether the shop panel is visible in hub
 
         # Elevator
@@ -2639,13 +2855,24 @@ class Game:
                 inv_data.append({'name': item.name, 'value': item.value,
                                  'weight': item.weight, 'col': list(item.col),
                                  'shape': item.shape})
+        # Load current slot name (preserve across saves)
+        slot_name = ''
+        try:
+            ep = self._save_path(slot)
+            if os.path.exists(ep):
+                with open(ep) as _f:
+                    slot_name = json.load(_f).get('save_name', '')
+        except:
+            pass
         data = {
             'slot':          slot,
+            'save_name':     slot_name,
             'credits':       self.player_credits,
             'quota_filled':  self.quota_filled,
             'quota_round':   self.quota_round,
             'days_left':     self.days_left,
             'owned_weapon':  self.owned_weapon,
+            'owned_weapons': list(self.owned_weapons),
             'inventory':     inv_data,
             'depth':         self.quota_round,      # depth = how far into the game
             'threat_level':  round(self.threat_level, 2),
@@ -2672,6 +2899,7 @@ class Game:
             self.quota_round    = data.get('quota_round', 1)
             self.days_left      = data.get('days_left', 3)
             self.owned_weapon   = data.get('owned_weapon', 'shovel')
+            self.owned_weapons  = set(data.get('owned_weapons', ['fists','shovel']))
             self.threat_level   = data.get('threat_level', 0.0)
             self._notify(f"Loaded slot {slot+1} — Day {self.days_left}, §{self.player_credits}", GREEN)
             return True
@@ -2694,6 +2922,20 @@ class Game:
             else:
                 result.append(None)
         return result
+
+    def _set_slot_name(self, slot: int, name: str):
+        """Write (only) the save_name field of an existing save file."""
+        path = self._save_path(slot)
+        if not os.path.exists(path):
+            return
+        try:
+            with open(path) as f:
+                data = json.load(f)
+            data['save_name'] = name.strip()[:24]
+            with open(path, 'w') as f:
+                json.dump(data, f, indent=2)
+        except Exception as e:
+            self._notify(f"Rename failed: {e}", RED)
 
     def _do_title_descend(self):
         """Load selected slot (if it exists) and descend into nav hub via elevator."""
@@ -2800,6 +3042,7 @@ class Game:
             self._notify("⚠ QUOTA MISSED — Credits and gear reset!", RED)
             self.player_credits = 0
             self.owned_weapon   = 'shovel'
+            self.owned_weapons  = {'fists','shovel'}
             self.owned_utility  = 'none'
             self.quota_filled   = 0
             self.days_left      = 3
@@ -2835,6 +3078,28 @@ class Game:
         # ── Title Screen ──
         if self.state == GS.TITLE_SCREEN:
             if ev.type == pygame.KEYDOWN:
+                # ── Naming mode ──
+                if self._naming_slot is not None:
+                    if k == pygame.K_RETURN or k == pygame.K_KP_ENTER:
+                        # Confirm name
+                        saves = self.get_save_summaries()
+                        if saves[self._naming_slot]:
+                            self._set_slot_name(self._naming_slot, self._naming_text)
+                            self._notify(f"Slot {self._naming_slot+1} named: {self._naming_text.strip() or '(unnamed)'}", CYAN)
+                        self._naming_slot = None
+                        self._naming_text = ""
+                    elif k == pygame.K_ESCAPE:
+                        self._naming_slot = None
+                        self._naming_text = ""
+                    elif k == pygame.K_BACKSPACE:
+                        self._naming_text = self._naming_text[:-1]
+                    else:
+                        # Accept printable chars up to 24 chars
+                        ch = ev.unicode
+                        if ch and ch.isprintable() and len(self._naming_text) < 24:
+                            self._naming_text += ch
+                    return
+
                 # If delete confirm is active, handle it first
                 if self._delete_confirm_slot is not None:
                     if k == pygame.K_RETURN or k == pygame.K_KP_ENTER:
@@ -2862,10 +3127,18 @@ class Game:
                         self._delete_confirm_slot = self._title_slot
                     else:
                         self._notify("Slot is already empty.", GRAY)
+                elif k == pygame.K_F2:
+                    # Start renaming selected slot
+                    saves = self.get_save_summaries()
+                    if saves[self._title_slot]:
+                        self._naming_slot = self._title_slot
+                        self._naming_text = saves[self._title_slot].get('save_name', '')
+                    else:
+                        self._notify("Create a save first before naming it.", GRAY)
                 elif k == pygame.K_SPACE or k == pygame.K_RETURN:
                     self._do_title_descend()
             elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
-                if self._delete_confirm_slot is None:
+                if self._delete_confirm_slot is None and self._naming_slot is None:
                     if self._descend_btn_rect and self._descend_btn_rect.collidepoint(ev.pos):
                         self._do_title_descend()
 
@@ -2914,10 +3187,15 @@ class Game:
                     wp = WEAPONS[self.shop_selected_idx]
                     if wp['id'] == self.owned_weapon:
                         self._notify("Already equipped.", GRAY)
+                    elif wp['id'] in self.owned_weapons:
+                        # Already purchased — just equip it for free
+                        self.owned_weapon = wp['id']
+                        self._notify(f"Equipped {wp['name']}.", GREEN)
                     elif self.player_credits >= wp['cost']:
                         self.player_credits -= wp['cost']
+                        self.owned_weapons.add(wp['id'])
                         self.owned_weapon = wp['id']
-                        self._notify(f"Purchased {wp['name']}!", GREEN)
+                        self._notify(f"Purchased & equipped {wp['name']}!", GREEN)
                     else:
                         self._notify(f"Need §{wp['cost']:,}", RED)
                 else:
@@ -2984,12 +3262,19 @@ class Game:
                     wp = WEAPONS[self.shop_selected_idx]
                     if wp['id'] == self.owned_weapon:
                         self._notify("Already equipped.", GRAY)
+                    elif wp['id'] in self.owned_weapons:
+                        # Already purchased — equip for free
+                        self.owned_weapon = wp['id']
+                        if self.player:
+                            self.player.weapon_id = wp['id']
+                        self._notify(f"Equipped {wp['name']}.", GREEN)
                     elif self.player_credits >= wp['cost']:
                         self.player_credits -= wp['cost']
+                        self.owned_weapons.add(wp['id'])
                         self.owned_weapon    = wp['id']
                         if self.player:
                             self.player.weapon_id = wp['id']
-                        self._notify(f"Purchased {wp['name']}!", GREEN)
+                        self._notify(f"Purchased & equipped {wp['name']}!", GREEN)
                     else:
                         self._notify(f"Need §{wp['cost']} — currently §{self.player_credits}.", RED)
             else:
@@ -3108,7 +3393,7 @@ class Game:
         for ld in self.loot_drops:
             if not ld.active: continue
             if dist((px,py),(ld.px,ld.py)) < TILE*1.5:
-                if self.player.carry_weight + ld.weight <= self.player.CARRY_MAX:
+                if ld.weight <= 10.0 and self.player.carry_weight + ld.weight <= self.player.carry_capacity:
                     if len(self.player.inv) < 9:
                         self.player.inv.append(ld)
                         ld.active = False
@@ -3124,14 +3409,17 @@ class Game:
     def _check_attack_hits(self, w):
         if not self.player: return
         px, py = self.player.px, self.player.py
-        ang    = self.player.angle
+        ang      = self.player.angle
         half_arc = math.radians(w['swing_arc']/2)
         for c in self.creatures:
             if not c.alive: continue
             dx = c.px-px; dy = c.py-py
             d  = math.hypot(dx,dy)
             if d > w['range']+18: continue
-            # Check arc
+            # ── Wall occlusion check — no hitting through walls ──
+            if not _los_clear(self.mapgen, px, py, c.px, c.py):
+                continue
+            # Check swing arc
             target_ang = math.atan2(dy,dx)
             diff = abs(math.atan2(math.sin(target_ang-ang), math.cos(target_ang-ang)))
             if diff <= half_arc or w['id'] == 'spear':  # spear pierces in cone
@@ -3399,7 +3687,9 @@ class Game:
             btn_rect = draw_title_screen(surf, self.font_title, self.font_md, self.font_sm,
                                           self.tick, saves, self._title_slot,
                                           hovered_descend=self._title_mouse_on_btn,
-                                          delete_confirm_slot=self._delete_confirm_slot)
+                                          delete_confirm_slot=self._delete_confirm_slot,
+                                          naming_slot=self._naming_slot,
+                                          naming_text=self._naming_text)
             self._descend_btn_rect = btn_rect
 
         elif self.state == GS.ELEVATOR_DOWN:
@@ -3419,6 +3709,7 @@ class Game:
                                      owned_weapon=self.owned_weapon,
                                      owned_utility=self.owned_utility,
                                      shop_utility_idx=self._shop_utility_idx,
+                                     owned_weapons=self.owned_weapons,
                                      quota_filled=self.quota_filled,
                                      quota_target=self.quota_target,
                                      days_left=self.days_left)
@@ -3529,7 +3820,8 @@ class Game:
                       self.shop_selected_idx, self.tick,
                       shop_tab=self._shop_tab,
                       owned_utility_id=self.owned_utility,
-                      utility_selected_idx=self._shop_utility_idx)
+                      utility_selected_idx=self._shop_utility_idx,
+                      owned_weapons=self.owned_weapons)
 
         elif self.state == GS.GAME_OVER:
             draw_game_over(surf, self.font_title, self.font_md, self.font_sm,
